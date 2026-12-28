@@ -22,5 +22,8 @@ jobs:
       - name: Validate SLO alert rules (promtool)
         run: |
           docker run --rm --entrypoint promtool             -v "$PWD/alerts:/etc/prometheus/alerts:ro"             prom/prometheus:v2.55.1 check rules /etc/prometheus/alerts/slo_burnrate.yml
+      - name: Validate Grafana dashboard JSON
+        run: |
+          python -c "import json, pathlib; data = json.loads(pathlib.Path('grafana/dashboards/nginx-slo-burnrate.json').read_text(encoding='utf-8')); assert data['uid'] == 'nginx-slo-burnrate' and len(data['panels']) >= 5"
       - name: Build Docker image
         run: docker build -t nginx-slo-exporter:ci .
