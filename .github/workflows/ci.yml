@@ -1,0 +1,26 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - name: Install tools
+        run: pip install pytest ruff
+      - name: Lint and run unit tests
+        run: |
+          ruff check --select E9,F63,F7,F82 exporter.py tests
+          python -m pytest -q
+      - name: Validate SLO alert rules (promtool)
+        run: |
+          docker run --rm --entrypoint promtool             -v "$PWD/alerts:/etc/prometheus/alerts:ro"             prom/prometheus:v2.55.1 check rules /etc/prometheus/alerts/slo_burnrate.yml
+      - name: Build Docker image
+        run: docker build -t nginx-slo-exporter:ci .

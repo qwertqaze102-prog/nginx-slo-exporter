@@ -1,0 +1,21 @@
+groups:
+  - name: nginx_slo
+    rules:
+      - alert: NginxHighErrorBurnFast
+        expr: |
+          (sum(rate(nginx_http_requests_total{status_class="5xx"}[5m])) / sum(rate(nginx_http_requests_total[5m]))) > 0.02
+          and
+          (sum(rate(nginx_http_requests_total{status_class="5xx"}[1h])) / sum(rate(nginx_http_requests_total[1h]))) > 0.01
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Nginx 5xx error ratio above fast SLO burn threshold"
+      - alert: NginxHighErrorBurnSlow
+        expr: |
+          (sum(rate(nginx_http_requests_total{status_class="5xx"}[6h])) / sum(rate(nginx_http_requests_total[6h]))) > 0.005
+        for: 15m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Nginx 5xx error ratio above slow SLO burn threshold"
