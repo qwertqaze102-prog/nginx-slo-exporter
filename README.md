@@ -4,6 +4,8 @@
 
 Zero-dependency Prometheus exporter that tails Nginx JSON access logs and exposes request counts (by method, status, and status class) plus a request duration histogram. Ships with a matching `log_format` snippet and Prometheus 5xx burn-rate alert rules.
 
+![nginx-slo-exporter pipeline](assets/slo-flow.svg)
+
 ## Nginx config
 
 Include [`nginx/log_format.conf`](./nginx/log_format.conf) in your `http {}` block, then run the exporter:
